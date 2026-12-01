@@ -1,5 +1,5 @@
 # farm-sim
-Procedural farm generation via intermediate representation for robotics simulations. Tools for conversion to (minimally) IsaacSim/USD. Farm autonomy stack based on ROS2 and offering basic mission planning and dispatch to nav2. Parameterized tractor generation with variable sensor selection and tractor dimensions.
+Procedural farm generation via intermediate representation for robotics simulations. Tools for conversion to (minimally) IsaacSim/USD. Farm autonomy stack based on ROS2 and offering basic mission planning and dispatch to nav2. Parameterized tractor generation with variable sensor selection and tractor dimensions. A [quick summary of the repository](https://stuartgjohnson.github.io/farm-sim/) is available on GitHub Pages.
 
 ## Setup
 
