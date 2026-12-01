@@ -79,7 +79,7 @@
         <p>Trees and weeds are generated with an L-system approach. Their structure should make future skeletal animation for wind-induced movement possible. The farm is modeled on a young pecan orchard in California’s Sacramento Delta.</p>
         <figure><div class="diagram"><pre class="mermaid">
 flowchart TB
-  C("Farm config<br/>crops · layout · surface · seed") --> G("Farm generation<br/>Python") --> F("Farm")
+  C("Farm config<br/>crops · layout · surface variations · random seed") --> G("Farm generation<br/>python") --> F("Farm")
   F --> A("assets")
   F --> I("GIS")
   F --> W("world") --> U("farm.usda")
@@ -90,7 +90,7 @@ flowchart TB
         <p>The tractor generator parameterizes the drivetrain, wheel arrangement, and sensor pod. The pod’s size and sensor collection can be varied. AI-generated Python code translates these specifications into USD(A) and supporting IsaacSim code. The vehicle uses the Isaac Sim 6.1 Vehicle 2 framework for its drivetrain and steering.</p>
         <figure><div class="diagram"><pre class="mermaid">
 flowchart TB
-  C("Tractor config<br/>wheel layout · sensor collection") --> G("Tractor generation<br/>Python") --> T("Tractor")
+  C("Tractor config<br/>wheel layout · sensor collection") --> G("Tractor generation<br/>python") --> T("Tractor")
   T --> X("textures")
   T --> R("URDF")
   T --> U("USD(A)")
