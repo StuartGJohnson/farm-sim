@@ -65,7 +65,7 @@
 <body>
   <header><div class="wrap"><a class="brand" href="#top">farm<span>-sim</span></a><nav aria-label="Page sections"><a href="#purpose">Purpose</a><a href="#farm-sim">The simulator</a><a href="https://github.com/StuartGJohnson/farm-sim">Source on GitHub</a></nav></div></header>
   <main id="top">
-    <div class="hero"><div class="wrap"><p class="eyebrow">Procedural farm · IsaacSim · ROS 2 / Nav2</p><h1>Farm simulator and ROS 2 farm autonomy stack</h1><p class="lead">A configurable orchard, tractor, and mission stack for exercising classical robotics perception, navigation, and control with complete control over the simulated farm and vehicle.</p></div></div>
+    <div class="hero"><div class="wrap"><p class="eyebrow">Procedural farm · IsaacSim · ROS 2</p><h1>Farm simulator and ROS 2 farm autonomy stack</h1><p class="lead">A configurable orchard and tractor simulator, supporting ROS2-based autonomy.</p></div></div>
 
     <section id="purpose" aria-labelledby="purpose-title"><div class="wrap">
       <p class="eyebrow">01 / Intent</p><h2 id="purpose-title">Purpose of farm-sim</h2>
@@ -98,7 +98,7 @@ flowchart TB
         <p>Farm and tractor generation do not use AI inference at runtime. AI was used extensively to create the repository, primarily for code generation.</p>
       </div>
       <div class="block"><h3>Mission Planning and Execution</h3>
-        <p>A simple ROS 2 / Nav2 stack plans and executes farm missions. Mission planning uses <a href="https://d-krupke.github.io/cpsat-primer/">CP-SAT</a> to find a good, though not necessarily optimal, tractor route for a farm task. The mission processor divides that route into overlapping <code>FollowPath</code> segments, sends them to Nav2, and coordinates their execution.</p>
+        <p>A simple ROS 2 / Nav2 stack plans and executes farm missions. Tractor routes are built from a combination of road and crop row segments connected by Reeds-Shepp maneuvering (allowing for forward and reverse tractor movement). Mission planning uses <a href="https://d-krupke.github.io/cpsat-primer/">CP-SAT</a> to find a good, though not necessarily optimal, tractor route for a farm task. The mission processor divides that route into overlapping <code>FollowPath</code> segments, sends them to Nav2, and coordinates their execution.</p>
         <p>The current navigation stack uses perfect ground-truth tractor pose from IsaacSim. Mapviz can show the route and tractor progress during execution. This baseline stack has no real perception component yet.</p>
         <figure><div class="diagram component-grid" role="list" aria-label="Components of the ROS 2 farm autonomy stack">
           <div class="component-card" role="listitem"><strong>IsaacSim simulator</strong></div>
