@@ -1,0 +1,30 @@
+{
+  "farm": "debug_out/farms/farm_seed_1_120m2_depot_outlands",
+  "fields": [
+    "parcel_000",
+    "parcel_002"
+  ],
+  "start_spot": 1,
+  "end_spot": 2,
+  "parking_direction": "in",
+  "solver_time_limit_s": 120,
+  "tractor_config_path": "configs/tractor_route_2m.yaml",
+  "turn_radius_m": 2.3,
+  "rs_candidate_radius_m": 15.0,
+  "road_min_split_spacing_m": 2.0,
+  "depot_reverse_cost_multiplier": 3.0,
+  "depot_reverse_allowance_m": 8.0,
+  "depot_excess_reverse_cost_multiplier": 50.0,
+  "depot_parking_clearance_m": 0.25,
+  "status": "FEASIBLE",
+  "distance_m": 1689.716635974645,
+  "reverse_distance_m": 10.175883388211844,
+  "depot_reverse_distances_m": [
+    10.175883388211844,
+    0
+  ],
+  "row_repeat_count": 0,
+  "solver_wall_time_s": 120.128520062,
+  "objective_cost": 181873,
+  "best_bound_cost": 164152.0
+}

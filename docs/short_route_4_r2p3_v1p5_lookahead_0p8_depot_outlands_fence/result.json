@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "base_link_reference": "rear_axle",
+  "rear_axle_x_m": -1.2500000000000002,
+  "reversal_stations_m": [],
+  "mission_id": "injected",
+  "planned_distance_m": 43.62142610981843,
+  "action_status": 4,
+  "message": "Mission completed",
+  "samples": 1865,
+  "sections_observed": [
+    0
+  ],
+  "handoffs": []
+}
