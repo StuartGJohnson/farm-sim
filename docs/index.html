@@ -39,8 +39,9 @@
     .diagram { overflow-x: auto; background: #17251e; border-radius: 8px; padding: 1.2rem; }
     .mermaid { display: flex; justify-content: center; min-width: 400px; color: #dbeadd; text-align: center; }
     .mermaid svg { max-width: 100%; height: auto; }
-    .component-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
-    .component-card { min-height: 98px; padding: 1rem; display: flex; flex-direction: column; justify-content: center; background: #254431; border: 1px solid #75b98e; border-radius: 12px; text-align: center; }
+    .component-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+    .flow-connectors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .component-card { position: relative; z-index: 1; min-height: 98px; padding: 1rem; display: flex; flex-direction: column; justify-content: center; background: #254431; border: 1px solid #75b98e; border-radius: 12px; text-align: center; }
     .component-card strong { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
     .component-card p { margin: .35rem 0 0; max-width: none; color: #c2d7c6; font-size: .82rem; line-height: 1.3; }
     .component-card ul { width: fit-content; margin: .75rem auto 0; padding-left: 1.2rem; text-align: left; font-size: .89rem; line-height: 1.5; }
@@ -59,6 +60,46 @@
         themeVariables: { background: '#17251e', primaryColor: '#254431', primaryTextColor: '#e6eee8',
           primaryBorderColor: '#75b98e', lineColor: '#9cccad', secondaryColor: '#203630',
           tertiaryColor: '#1b2c28', fontFamily: 'system-ui, sans-serif' } });
+
+      const grid = document.querySelector('#autonomy-flow');
+      const svg = grid.querySelector('.flow-connectors');
+      const edges = [
+        ['IS', 'GT'], ['N2', 'TC'], ['TC', 'IS'], ['GT', 'MV'],
+        ['MP', 'N2'], ['GT', 'N2'], ['GT', 'MP']
+      ];
+      const svgNS = 'http://www.w3.org/2000/svg';
+      function drawFlow() {
+        const bounds = grid.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+        svg.querySelectorAll('.flow-edge').forEach(edge => edge.remove());
+        const centers = Object.fromEntries([...grid.querySelectorAll('[data-node]')].map(card => {
+          const r = card.getBoundingClientRect();
+          return [card.dataset.node, { x: r.left - bounds.left + r.width / 2,
+            y: r.top - bounds.top + r.height / 2, w: r.width, h: r.height }];
+        }));
+        function outside(card, toward, gap) {
+          const dx = toward.x - card.x;
+          const dy = toward.y - card.y;
+          const length = Math.hypot(dx, dy);
+          const scale = 1 / Math.max(Math.abs(dx) / (card.w / 2), Math.abs(dy) / (card.h / 2));
+          return { x: card.x + dx * (scale + gap / length),
+            y: card.y + dy * (scale + gap / length) };
+        }
+        for (const [from, to] of edges) {
+          const start = outside(centers[from], centers[to], 5);
+          const end = outside(centers[to], centers[from], 10);
+          const path = document.createElementNS(svgNS, 'path');
+          path.setAttribute('class', 'flow-edge');
+          path.setAttribute('d', `M ${start.x} ${start.y} L ${end.x} ${end.y}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#b8e2aa');
+          path.setAttribute('stroke-width', '2.5');
+          path.setAttribute('marker-end', 'url(#flow-arrowhead)');
+          svg.appendChild(path);
+        }
+      }
+      new ResizeObserver(drawFlow).observe(grid);
+      drawFlow();
     });
   </script>
 </head>
@@ -100,14 +141,15 @@ flowchart TB
       <div class="block"><h3>Mission Planning and Execution</h3>
         <p>A simple ROS 2 / Nav2 stack plans and executes farm missions. Tractor routes are built from a combination of road and crop row segments connected by Reeds-Shepp maneuvering (allowing for forward and reverse tractor movement). Mission planning uses <a href="https://d-krupke.github.io/cpsat-primer/">CP-SAT</a> to find a good, though not necessarily optimal, tractor route for a farm task. The mission processor divides that route into overlapping <code>FollowPath</code> segments, sends them to Nav2, and coordinates their execution.</p>
         <p>The current navigation stack uses perfect ground-truth tractor pose from IsaacSim. Mapviz can show the route and tractor progress during execution. This baseline stack has no real perception component yet.</p>
-        <figure><div class="diagram component-grid" role="list" aria-label="Components of the ROS 2 farm autonomy stack">
-          <div class="component-card" role="listitem"><strong>IsaacSim simulator</strong></div>
-          <div class="component-card" role="listitem"><strong>tractor_control_adapter</strong></div>
-          <div class="component-card" role="listitem"><strong>ground_truth_localization</strong></div>
-          <div class="component-card" role="listitem"><strong>farm_mission_processor</strong><p>action server/client</p><ul><li>mission_planner</li><li>mission_executor</li></ul></div>
-          <div class="component-card" role="listitem"><strong>mapviz</strong></div>
-          <div class="component-card" role="listitem"><strong>nav2</strong><p>action server</p></div>
-        </div><figcaption><span class="number">Figure 4.</span> ROS 2 farm autonomy stack. The boxes list components rather than message flow; this baseline has no real perception component. IsaacSim has it's own internal ROS2; all other nodes launch and run on the system ROS (ROS2 Humble, in this case).</figcaption></figure>
+        <figure><div id="autonomy-flow" class="diagram component-grid" role="list" aria-label="Components and approximate ROS 2 message flow of the farm autonomy stack">
+          <svg class="flow-connectors" aria-hidden="true"><defs><marker id="flow-arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b8e2aa"/></marker></defs></svg>
+          <div class="component-card" role="listitem" data-node="MP"><strong>farm_mission_processor</strong><p>action server/client</p><ul><li>mission_planner</li><li>mission_executor</li></ul></div>
+          <div class="component-card" role="listitem" data-node="N2"><strong>nav2</strong><p>action server</p></div>
+          <div class="component-card" role="listitem" data-node="TC"><strong>tractor_control_adapter</strong></div>
+          <div class="component-card" role="listitem" data-node="MV"><strong>mapviz</strong></div>
+          <div class="component-card" role="listitem" data-node="GT"><strong>ground_truth_localization</strong></div>
+          <div class="component-card" role="listitem" data-node="IS"><strong>IsaacSim simulator</strong></div>
+        </div><figcaption><span class="number">Figure 4.</span> ROS 2 farm autonomy stack. Arrows roughly indicate ROS 2 message paths; this baseline implementation has no real perception component. IsaacSim has it's own internal ROS2; all other nodes launch and run on the system ROS (ROS2 Humble, in this case).</figcaption></figure>
         <figure><img src="farm_seed_1_120m2_depot_outlands_rs15m_turn2p3m/route_03.png" alt="Planned tractor route through orchard fields and depot" loading="lazy"><figcaption><span class="number">Figure 5.</span> Planned farm mission route, specified by the fields to visit and depot start and stop locations.</figcaption></figure>
       </div>
       <div class="block"><h3>Watch a short mission</h3>
